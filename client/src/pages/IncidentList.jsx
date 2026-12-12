@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getIncidents, getErrorMessage } from "../api/incidentApi";
 import Badge from "../components/Badge";
 
@@ -32,6 +33,9 @@ function IncidentList() {
     <div>
       <div className="page-header">
         <h2>Incidents</h2>
+        <Link to="/incidents/new" className="btn">
+          + New incident
+        </Link>
       </div>
 
       <div className="filters">
@@ -53,36 +57,42 @@ function IncidentList() {
       {loading && <p>Loading...</p>}
       {error && <p className="error">{error}</p>}
       {!loading && !error && incidents.length === 0 && (
-        <p>No incidents found.</p>
+        <p className="empty">
+          No incidents found. Try different filters or create a new one.
+        </p>
       )}
 
       {!loading && !error && incidents.length > 0 && (
-        <table>
-          <thead>
-            <tr>
-              <th>Title</th>
-              <th>Service</th>
-              <th>Severity</th>
-              <th>Status</th>
-              <th>Owner</th>
-            </tr>
-          </thead>
-          <tbody>
-            {incidents.map((incident) => (
-              <tr key={incident._id}>
-                <td>{incident.title}</td>
-                <td>{incident.service}</td>
-                <td>
-                  <Badge value={incident.severity} />
-                </td>
-                <td>
-                  <Badge value={incident.status} />
-                </td>
-                <td>{incident.owner || "Unassigned"}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Title</th>
+                <th>Service</th>
+                <th>Severity</th>
+                <th>Status</th>
+                <th>Owner</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {incidents.map((incident) => (
+                <tr key={incident._id}>
+                  <td>
+                    <Link to={`/incidents/${incident._id}`}>{incident.title}</Link>
+                  </td>
+                  <td>{incident.service}</td>
+                  <td>
+                    <Badge value={incident.severity} />
+                  </td>
+                  <td>
+                    <Badge value={incident.status} />
+                  </td>
+                  <td>{incident.owner || "Unassigned"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
